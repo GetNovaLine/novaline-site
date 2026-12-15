@@ -8,6 +8,8 @@
 // hard refresh. The upstream FastAPI read is cheap, so every request goes
 // straight through.
 
+import { TRACKING_PAUSED } from "@/lib/config";
+
 const UPSTREAM = process.env.LIVE_API_UPSTREAM ?? "http://159.69.95.135:8000/api/live";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +17,9 @@ export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function GET() {
+  if (TRACKING_PAUSED) {
+    return Response.json({ error: "paused", paused: true, bets: [], bet_count: 0 }, { status: 503, headers: NO_STORE });
+  }
   try {
     const res = await fetch(UPSTREAM, {
       // Short timeout so a hung backend doesn't keep the page spinning.

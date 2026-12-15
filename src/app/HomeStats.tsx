@@ -9,10 +9,11 @@ import type { SummaryResponse } from "@/lib/stats";
 
 type HeadlineStats = { bets: number; roi: number; unitsUp: number; daysActive: number };
 
-export default function HomeStats({ initial }: { initial: HeadlineStats }) {
+export default function HomeStats({ initial, paused = false }: { initial: HeadlineStats; paused?: boolean }) {
   const [stats, setStats] = useState(initial);
 
   useEffect(() => {
+    if (paused) return; // backend offline — keep the server-rendered sheet numbers
     let cancelled = false;
     let inFlight = false;
     async function fetchOnce() {
@@ -41,7 +42,7 @@ export default function HomeStats({ initial }: { initial: HeadlineStats }) {
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("focus", onVisible);
     };
-  }, []);
+  }, [paused]);
 
   return (
     <div className="grid grid-cols-2 gap-8 md:grid-cols-4">

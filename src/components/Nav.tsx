@@ -7,11 +7,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { SITE } from "@/lib/config";
+import { SITE, TRACKING_PAUSED } from "@/lib/config";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/live", label: "Live", live: true },
+  { href: "/live", label: "Live", live: !TRACKING_PAUSED },
   { href: "/about", label: "How It Works" },
   { href: "/pricing", label: "Pricing" },
   { href: "/faq", label: "FAQ" },

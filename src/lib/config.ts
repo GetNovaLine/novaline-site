@@ -41,7 +41,14 @@ export const STATS = {
   profit: 0,
   bankroll: 0, // used only to compute units up — never displayed
   daysActive: 0,
+  asOf: "", // Public Summary "Last Updated" date, shown while tracking is paused
 };
+
+// Set true while the Hetzner backend is offline. The homepage shows the frozen
+// Public Summary sheet instead of waiting on the dead /api/summary, /live shows
+// a paused notice instead of polling, and the nav drops the pulsing live dot.
+// Flip back to false (and push) once the server is back up.
+export const TRACKING_PAUSED = true;
 
 export const BOOKS = [
   "DraftKings",

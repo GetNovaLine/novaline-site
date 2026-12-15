@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PAYMENT_LINKS, BOOKS, SPORTS, TRACKER_URL } from "@/lib/config";
+import { PAYMENT_LINKS, BOOKS, SPORTS, TRACKER_URL, TRACKING_PAUSED } from "@/lib/config";
 import { fetchStats } from "@/lib/stats";
 import HomeStats from "./HomeStats";
 
@@ -47,13 +47,14 @@ export default async function Home() {
         <div className="mx-auto max-w-5xl px-6 py-12">
           <HomeStats
             initial={{ bets: STATS.bets, roi: STATS.roi, unitsUp: STATS.unitsUp, daysActive: STATS.daysActive }}
+            paused={TRACKING_PAUSED}
           />
           <p className="mt-6 text-center text-xs text-muted">
-            Live numbers from the{" "}
+            {TRACKING_PAUSED ? "Tracking is paused. Final record" : "Live numbers"} from the{" "}
             <a href={TRACKER_URL} target="_blank" rel="noopener noreferrer" className="text-foreground underline">
               public bet tracker
             </a>
-            . Updated as each bet is graded.
+            {TRACKING_PAUSED ? (STATS.asOf ? `, as of ${STATS.asOf}.` : ".") : ". Updated as each bet is graded."}
           </p>
         </div>
       </section>

@@ -30,7 +30,7 @@
  * CSV values are cached for 1 hour at the Next.js layer (revalidate: 3600).
  */
 
-import { STATS as FALLBACK } from "./config";
+import { STATS as FALLBACK, TRACKING_PAUSED } from "./config";
 
 export type Stats = typeof FALLBACK & { unitsUp: number };
 
@@ -51,7 +51,7 @@ export type SummaryResponse = {
 };
 
 export function statsFromSummary(s: SummaryResponse): Stats {
-  return { ...FALLBACK, bets: s.bets, roi: s.roi, daysActive: s.days, unitsUp: s.units };
+  return { ...FALLBACK, bets: s.bets, roi: s.roi, daysActive: s.days, unitsUp: s.units, asOf: "" };
 }
 
 async function fetchSummary(): Promise<Stats | null> {
@@ -81,7 +81,7 @@ function computeUnits(s: typeof FALLBACK & { unitsUp?: number }): number {
 }
 
 export async function fetchStats(): Promise<Stats> {
-  const live = await fetchSummary();
+  const live = TRACKING_PAUSED ? null : await fetchSummary();
   if (live) return live;
 
   const url = process.env.NEXT_PUBLIC_STATS_CSV_URL;
@@ -145,6 +145,10 @@ function parseCsv(csv: string): typeof FALLBACK & { unitsUp?: number } {
     if (!rawLabel || !rawValue) continue;
 
     const label = rawLabel.toLowerCase();
+    if (label.includes("last updated")) {
+      stats.asOf = rawValue.split(" ")[0]; // "10/22/2026 4:35 AM MDT" → "10/22/2026"
+      continue;
+    }
     // Strip $ and thousands separators; KEEP letters so we can detect the
     // "u" suffix marking unit-formatted profits.
     const valueStr = rawValue.replace(/[$,]/g, "");

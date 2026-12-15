@@ -16,6 +16,12 @@ const STATUS_THEME: Record<BetStatus, { label: string; bg: string; text: string;
   FINAL_VOID:  { label: "🚫 VOID",        bg: "bg-card",      text: "text-muted",  ring: "ring-card-border" },
 };
 
+// Moneylines and spreads have no running stat, so they stay NEUTRAL while the
+// game is on. Show those as live (with the clock) instead of "PRE-GAME".
+const NOT_STARTED_STATES = new Set(["Pre-Game", "Postponed", "API error", "?", ""]);
+const LIVE_THEME = { label: "🔴 LIVE", bg: "bg-card", text: "text-foreground", ring: "ring-card-border" };
+const GRADING_THEME = { label: "⏳ GRADING", bg: "bg-card", text: "text-muted", ring: "ring-card-border" };
+
 function fmtOdds(odds: number): string {
   return odds > 0 ? `+${odds}` : `${odds}`;
 }
@@ -62,8 +68,14 @@ function fmtCommenceTime(iso: string): string {
 }
 
 export default function BetCard({ bet }: { bet: LiveBet }) {
-  const theme = STATUS_THEME[bet.status] ?? STATUS_THEME.NEUTRAL;
-  const propLabel = `${bet.market} ${bet.side} ${bet.line}`;
+  const underwayNoStat =
+    !bet.settled && bet.status === "NEUTRAL" && !NOT_STARTED_STATES.has(bet.game_state ?? "");
+  const theme = underwayNoStat
+    ? bet.game_state === "Final" ? GRADING_THEME : LIVE_THEME
+    : STATUS_THEME[bet.status] ?? STATUS_THEME.NEUTRAL;
+  // Game lines arrive display-ready: moneyline/spread have no line to count
+  // toward (line=null) and a spread's "+1.5" rides in `side`.
+  const propLabel = [bet.market, bet.side, bet.line].filter((v) => v !== null && v !== "").join(" ");
   const isFinal = bet.settled;
   // Show pace only when it's meaningful: live, not yet locked, and notably
   // different from current. Skip during pre-game and final.
@@ -98,7 +110,7 @@ export default function BetCard({ bet }: { bet: LiveBet }) {
             know when the game tips off. Uses tabular-nums so the clock doesn't
             jitter as digits change. */}
         <div className="shrink-0 whitespace-nowrap rounded-full border border-card-border bg-background px-2.5 py-1 text-[11px] font-mono tabular-nums tracking-tight text-muted">
-          {bet.game_state === "Pre-Game" || bet.status === "NEUTRAL"
+          {(bet.game_state === "Pre-Game" || bet.status === "NEUTRAL") && !underwayNoStat
             ? fmtCommenceTime(bet.commence_time)
             : bet.game_state}
         </div>
@@ -113,7 +125,7 @@ export default function BetCard({ bet }: { bet: LiveBet }) {
           </div>
           <div className={`text-2xl font-bold tabular-nums ${theme.text}`}>
             {fmtStat(isFinal ? bet.final_stat : bet.current_stat)}
-            <span className="ml-1 text-xs font-normal text-muted">/ {bet.line}</span>
+            {bet.line !== null && <span className="ml-1 text-xs font-normal text-muted">/ {bet.line}</span>}
           </div>
         </div>
       </div>

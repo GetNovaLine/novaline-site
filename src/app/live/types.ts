@@ -23,9 +23,9 @@ export interface LiveBet {
   sport_key: string;      // raw key, e.g. "basketball_nba"
   game: string;           // "Yankees @ Red Sox"
   player: string;
-  market: string;         // human-friendly: "Total Bases", "Strikeouts"
-  side: "Over" | "Under";
-  line: number;
+  market: string;         // human-friendly: "Total Bases", "Strikeouts", "Moneyline"
+  side: string;           // "Over" / "Under"; "" for moneylines; "+1.5" for spreads
+  line: number | null;    // null for moneylines and spreads (nothing to count toward)
   book: string;
   odds: number;           // American format, e.g. +155 or -110
   ev: number;             // decimal, e.g. 0.068 == 6.8%

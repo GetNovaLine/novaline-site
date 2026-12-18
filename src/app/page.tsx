@@ -72,7 +72,7 @@ export default async function Home() {
             <Step
               number="01"
               title="Pull & devig Pinnacle"
-              body="We pull live Pinnacle prices for every market on a refresh cycle. Multiplicative devig gives us the true probability — the sharpest signal the market has."
+              body="We pull live Pinnacle prices for every market on a refresh cycle. Power-method devig gives us the true probability — the sharpest signal the market has."
             />
             <Step
               number="02"

@@ -30,7 +30,7 @@ export default function Methodology() {
         <article className="mb-16">
           <div className="text-xs font-mono text-accent">01 · DEVIGGING</div>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight">
-            Multiplicative devig against Pinnacle
+            Power-method devig against Pinnacle
           </h2>
           <p className="mt-4 text-muted">
             Pinnacle is the only sportsbook that welcomes sharp action and adjusts lines
@@ -40,28 +40,29 @@ export default function Methodology() {
           </p>
           <p className="mt-3 text-muted">
             For each market, we take Pinnacle&rsquo;s two-way (or three-way for soccer)
-            prices and strip out the vig using the <strong className="text-foreground">multiplicative
+            prices and strip out the vig using the <strong className="text-foreground">power
             method</strong>:
           </p>
           <pre className="mt-4 overflow-x-auto rounded-lg border border-card-border bg-card p-4 font-mono text-sm">
-{`# Two-way (totals, spreads, player props)
+{`# Two-way (totals, team totals, player props)
 p_over  = implied_prob(over_odds)
 p_under = implied_prob(under_odds)
-overround = p_over + p_under
-true_p_over  = p_over  / overround
-true_p_under = p_under / overround
 
-# Three-way (soccer moneyline w/ draw)
-p_home, p_draw, p_away = implied_probs(...)
-overround = p_home + p_draw + p_away
-true_p_home = p_home / overround
-# ... etc`}
+# find k so the powered probabilities sum to exactly 1
+solve:  p_over ** k + p_under ** k == 1
+
+true_p_over  = p_over  ** k
+true_p_under = p_under ** k
+
+# Three-way markets: same idea with all three sides
+solve:  p_home ** k + p_draw ** k + p_away ** k == 1`}
           </pre>
           <p className="mt-3 text-sm text-muted">
-            We use multiplicative over the power method because Pinnacle&rsquo;s hold is
-            symmetric across sides — there&rsquo;s no evidence favorites/dogs need asymmetric
-            treatment on their book. Every serious quant devig library confirms this
-            choice for symmetric-vig sharps.
+            Why power and not multiplicative: books bake in a favorite-longshot bias, so
+            more of the vig sits on the longer price. Multiplicative devig spreads the vig
+            proportionally and overstates longshots. Raising each side to the same power
+            takes proportionally more from the longshot, so a +600 prop doesn&rsquo;t look
+            more +EV than it is.
           </p>
         </article>
 
@@ -240,12 +241,13 @@ guaranteed_profit = S * (d - 1) - H`}
           </p>
           <ul className="mt-3 list-disc space-y-2 pl-6 text-muted">
             <li>
-              <strong className="text-foreground">Average CLV %</strong> — how much better our entry
-              was vs. the close, averaged across all bets
+              <strong className="text-foreground">Average CLV %</strong> — the EV of our entry price
+              against Pinnacle&rsquo;s no-vig closing price (same power-method devig), averaged
+              across all bets
             </li>
             <li>
-              <strong className="text-foreground">Beat-close rate</strong> — % of bets where our entry
-              odds beat the closing odds
+              <strong className="text-foreground">Beat-close rate</strong> — % of bets with positive
+              CLV, meaning our entry odds beat the fair closing price
             </li>
             <li>
               <strong className="text-foreground">30-day CLV trend</strong> — live sparkline on the

@@ -35,7 +35,7 @@ import { STATS as FALLBACK, TRACKING_PAUSED } from "./config";
 export type Stats = typeof FALLBACK & { unitsUp: number };
 
 export const SUMMARY_UPSTREAM =
-  process.env.SUMMARY_API_UPSTREAM ?? "http://159.69.95.135:8000/api/summary";
+  process.env.SUMMARY_API_UPSTREAM ?? "http://192.241.170.102:8000/api/summary";
 
 /** Shape of /api/summary (upstream and the same-origin proxy). */
 export type SummaryResponse = {

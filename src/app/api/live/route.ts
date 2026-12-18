@@ -10,7 +10,7 @@
 
 import { TRACKING_PAUSED } from "@/lib/config";
 
-const UPSTREAM = process.env.LIVE_API_UPSTREAM ?? "http://159.69.95.135:8000/api/live";
+const UPSTREAM = process.env.LIVE_API_UPSTREAM ?? "http://192.241.170.102:8000/api/live";
 
 export const dynamic = "force-dynamic";
 
